@@ -56,6 +56,7 @@ public class ProyectoService {
 
     public ProyectoResponseDTO actualizar(Long id, ProyectoRequestDTO dto) {
         Proyecto proyecto = buscarOLanzar(id);
+        validarProyectoEditable(proyecto);
         validarFechas(dto);
         Cliente cliente = buscarClienteActivo(dto.clienteId());
         ProyectoMapper.updateEntity(proyecto, dto, cliente);
@@ -64,7 +65,23 @@ public class ProyectoService {
 
     public void cancelar(Long id) {
         Proyecto proyecto = buscarOLanzar(id);
+        validarProyectoEditable(proyecto);
         proyecto.setEstado(EstadoProyecto.CANCELADO);
+    }
+
+    public void reactivar(Long id) {
+        Proyecto proyecto = buscarOLanzar(id);
+        if (proyecto.getEstado() != EstadoProyecto.CANCELADO) {
+            throw new BusinessRuleException("Solo se puede reactivar un proyecto que esté CANCELADO");
+        }
+        proyecto.setEstado(EstadoProyecto.EN_CURSO);
+    }
+
+    private void validarProyectoEditable(Proyecto proyecto) {
+        EstadoProyecto estado = proyecto.getEstado();
+        if (estado == EstadoProyecto.CANCELADO || estado == EstadoProyecto.FINALIZADO) {
+            throw new BusinessRuleException("El proyecto está " + estado + " y no admite modificaciones");
+        }
     }
 
     private Proyecto buscarOLanzar(Long id) {

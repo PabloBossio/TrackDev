@@ -55,6 +55,14 @@ public class ClienteService {
         cliente.setActivo(false);
     }
 
+    public void reactivar(Long id) {
+        Cliente cliente = buscarOLanzar(id);
+        if (cliente.isActivo()) {
+            throw new BusinessRuleException("El cliente ya está activo");
+        }
+        cliente.setActivo(true);
+    }
+
     private Cliente buscarOLanzar(Long id) {
         return clienteRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado: id=" + id));

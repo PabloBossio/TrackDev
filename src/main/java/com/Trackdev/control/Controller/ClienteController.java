@@ -47,4 +47,11 @@ public class ClienteController {
         clienteService.desactivar(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/{id}/reactivar")
+    public ResponseEntity<Void> reactivar(@PathVariable Long id) {
+        clienteService.reactivar(id);
+        return ResponseEntity.noContent().build();
+    }
 }
