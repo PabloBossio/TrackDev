@@ -183,4 +183,16 @@ public class RegistroTiempoService {
                 .map(RegistroTiempoMapper::toResponseDTO)
                 .toList();
     }
+
+    @Transactional(readOnly = true)
+    public List<RegistroTiempoResponseDTO> listarTodos(LocalDate desde, LocalDate hasta, Long proyectoId, Long usuarioId) {
+        return registroTiempoRepository.findAll().stream()
+                .filter(r -> desde == null || !r.getFecha().isBefore(desde))
+                .filter(r -> hasta == null || !r.getFecha().isAfter(hasta))
+                .filter(r -> proyectoId == null || r.getTarea().getModulo().getProyecto().getId().equals(proyectoId))
+                .filter(r -> usuarioId == null || r.getUsuario().getId().equals(usuarioId))
+                .sorted(java.util.Comparator.comparing(RegistroTiempo::getFecha).reversed())
+                .map(RegistroTiempoMapper::toResponseDTO)
+                .toList();
+    }
 }

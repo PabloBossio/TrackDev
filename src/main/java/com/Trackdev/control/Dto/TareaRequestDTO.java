@@ -9,6 +9,7 @@ public record TareaRequestDTO(
         @NotNull Long moduloId,
         @NotBlank @Size(max = 150) String nombre,
         String descripcion,
-        EstadoTarea estado
+        EstadoTarea estado,
+        Long usuarioAsignadoId
 ) {
 }

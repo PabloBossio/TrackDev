@@ -28,6 +28,10 @@ public class Tarea {
     @JoinColumn(name = "modulo_id", nullable = false)
     private Modulo modulo;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_asignado_id")
+    private Usuario usuarioAsignado;
+
     @NotBlank
     @Column(nullable = false, length = 150)
     private String nombre;

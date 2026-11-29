@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -61,5 +62,15 @@ public class RegistroTiempoController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
             @RequestParam(required = false) Long proyectoId) {
         return registroTiempoService.listarMisRegistros(desde, hasta, proyectoId);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/todos")
+    public List<RegistroTiempoResponseDTO> listarTodos(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
+            @RequestParam(required = false) Long proyectoId,
+            @RequestParam(required = false) Long usuarioId) {
+        return registroTiempoService.listarTodos(desde, hasta, proyectoId, usuarioId);
     }
 }

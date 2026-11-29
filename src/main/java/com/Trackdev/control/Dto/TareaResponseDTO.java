@@ -10,6 +10,7 @@ public record TareaResponseDTO(
         String nombre,
         String descripcion,
         EstadoTarea estado,
+        UsuarioResumenDTO asignadoA,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {
