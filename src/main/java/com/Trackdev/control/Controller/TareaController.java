@@ -1,5 +1,6 @@
 package com.Trackdev.control.Controller;
 
+import com.Trackdev.control.Dto.MiTareaResponseDTO;
 import com.Trackdev.control.Dto.TareaRequestDTO;
 import com.Trackdev.control.Dto.TareaResponseDTO;
 import com.Trackdev.control.Service.TareaService;
@@ -51,5 +52,10 @@ public class TareaController {
     @GetMapping("/disponibles")
     public List<TareaResponseDTO> listarDisponibles() {
         return tareaService.listarDisponiblesParaCargar();
+    }
+
+    @GetMapping("/mias")
+    public List<MiTareaResponseDTO> listarMisTareas() {
+        return tareaService.listarMisTareas();
     }
 }

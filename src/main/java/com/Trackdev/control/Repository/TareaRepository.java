@@ -12,6 +12,8 @@ public interface TareaRepository extends JpaRepository<Tarea, Long> {
 
     boolean existsByModuloId(Long moduloId);
 
+    List<Tarea> findByUsuarioAsignadoId(Long usuarioAsignadoId);
+
     @Query("""
             SELECT t FROM Tarea t
             WHERE EXISTS (SELECT 1 FROM Estimacion e WHERE e.tarea = t)

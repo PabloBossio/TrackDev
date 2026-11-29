@@ -2,6 +2,7 @@ package com.Trackdev.control.Mapper;
 
 import com.Trackdev.control.Entity.Modulo;
 import com.Trackdev.control.Entity.Tarea;
+import com.Trackdev.control.Entity.Usuario;
 import com.Trackdev.control.Dto.TareaRequestDTO;
 import com.Trackdev.control.Dto.TareaResponseDTO;
 import com.Trackdev.control.Dto.TareaResumenDTO;
@@ -11,9 +12,10 @@ public final class TareaMapper {
     private TareaMapper() {
     }
 
-    public static Tarea toEntity(TareaRequestDTO dto, Modulo modulo) {
+    public static Tarea toEntity(TareaRequestDTO dto, Modulo modulo, Usuario usuarioAsignado) {
         Tarea tarea = Tarea.builder()
                 .modulo(modulo)
+                .usuarioAsignado(usuarioAsignado)
                 .nombre(dto.nombre())
                 .descripcion(dto.descripcion())
                 .build();
@@ -23,8 +25,9 @@ public final class TareaMapper {
         return tarea;
     }
 
-    public static void updateEntity(Tarea tarea, TareaRequestDTO dto, Modulo modulo) {
+    public static void updateEntity(Tarea tarea, TareaRequestDTO dto, Modulo modulo, Usuario usuarioAsignado) {
         tarea.setModulo(modulo);
+        tarea.setUsuarioAsignado(usuarioAsignado);
         tarea.setNombre(dto.nombre());
         tarea.setDescripcion(dto.descripcion());
         if (dto.estado() != null) {
@@ -39,6 +42,7 @@ public final class TareaMapper {
                 tarea.getNombre(),
                 tarea.getDescripcion(),
                 tarea.getEstado(),
+                tarea.getUsuarioAsignado() != null ? UsuarioMapper.toResumenDTO(tarea.getUsuarioAsignado()) : null,
                 tarea.getCreatedAt(),
                 tarea.getUpdatedAt()
         );
