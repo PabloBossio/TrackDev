@@ -50,4 +50,11 @@ public class ProyectoController {
         proyectoService.cancelar(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/{id}/reactivar")
+    public ResponseEntity<Void> reactivar(@PathVariable Long id) {
+        proyectoService.reactivar(id);
+        return ResponseEntity.noContent().build();
+    }
 }
