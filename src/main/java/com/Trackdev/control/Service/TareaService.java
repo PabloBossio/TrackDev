@@ -108,6 +108,7 @@ public class TareaService {
         return new MiTareaResponseDTO(
                 tarea.getId(),
                 tarea.getNombre(),
+                tarea.getModulo().getProyecto().getId(),
                 tarea.getModulo().getProyecto().getNombre(),
                 tarea.getModulo().getNombre(),
                 tarea.getEstado(),

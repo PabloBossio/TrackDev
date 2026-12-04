@@ -42,6 +42,7 @@ public class RegistroTiempoService {
         Long usuarioId = resolverUsuarioId(autenticado, dto.usuarioId());
 
         Tarea tarea = buscarTareaCargable(dto.tareaId());
+        validarAsignacion(autenticado, tarea);
 
         // RN-01: no se puede cargar tiempo real sin estimación previa
         if (!estimacionRepository.existsByTareaId(tarea.getId())) {
@@ -117,6 +118,15 @@ public class RegistroTiempoService {
             throw new BusinessRuleException("El ADMIN debe indicar el usuarioId al cargar un registro de horas");
         }
         return usuarioIdDelBody;
+    }
+
+    private void validarAsignacion(Usuario autenticado, Tarea tarea) {
+        if (autenticado.getRol() == RolUsuario.OPERADOR) {
+            Usuario asignado = tarea.getUsuarioAsignado();
+            if (asignado != null && !asignado.getId().equals(autenticado.getId())) {
+                throw new AccessDeniedException("Esta tarea está asignada a otro operador");
+            }
+        }
     }
 
     private void validarPropietarioOAdmin(RegistroTiempo registro) {
