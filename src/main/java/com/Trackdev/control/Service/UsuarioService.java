@@ -30,6 +30,9 @@ public class UsuarioService {
         if (usuarioRepository.existsByEmail(dto.email())) {
             throw new BusinessRuleException("Ya existe un usuario con ese email");
         }
+        if (dto.password() == null || dto.password().isBlank()) {
+            throw new BusinessRuleException("La contraseña es obligatoria al crear un usuario");
+        }
 
         PerfilDesarrollador perfil = resolverPerfil(dto.rol(), dto.perfilId());
         String passwordHash = passwordEncoder.encode(dto.password());
@@ -60,6 +63,11 @@ public class UsuarioService {
 
         PerfilDesarrollador perfil = resolverPerfil(dto.rol(), dto.perfilId());
         UsuarioMapper.updateEntity(usuario, dto, perfil);
+
+        if (dto.password() != null && !dto.password().isBlank()) {
+            usuario.setPasswordHash(passwordEncoder.encode(dto.password()));
+        }
+
         return UsuarioMapper.toResponseDTO(usuario);
     }
 

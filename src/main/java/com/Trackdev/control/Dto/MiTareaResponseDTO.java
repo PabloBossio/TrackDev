@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 public record MiTareaResponseDTO(
         Long id,
         String nombre,
+        Long proyectoId,
         String proyectoNombre,
         String moduloNombre,
         EstadoTarea estado,
