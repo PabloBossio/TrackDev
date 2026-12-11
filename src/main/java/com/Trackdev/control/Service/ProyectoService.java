@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -59,7 +60,16 @@ public class ProyectoService {
         validarProyectoEditable(proyecto);
         validarFechas(dto);
         Cliente cliente = buscarClienteActivo(dto.clienteId());
+
+        EstadoProyecto estadoAnterior = proyecto.getEstado();
         ProyectoMapper.updateEntity(proyecto, dto, cliente);
+
+        if (proyecto.getEstado() == EstadoProyecto.FINALIZADO
+                && estadoAnterior != EstadoProyecto.FINALIZADO
+                && proyecto.getFechaFinReal() == null) {
+            proyecto.setFechaFinReal(LocalDate.now());
+        }
+
         return ProyectoMapper.toResponseDTO(proyecto);
     }
 
