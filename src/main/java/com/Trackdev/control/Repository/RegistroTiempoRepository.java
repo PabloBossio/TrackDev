@@ -15,6 +15,9 @@ public interface RegistroTiempoRepository extends JpaRepository<RegistroTiempo, 
 
     boolean existsByTareaId(Long tareaId);
 
+    @Query("SELECT r FROM RegistroTiempo r WHERE r.tarea.modulo.proyecto.id = :proyectoId")
+    List<RegistroTiempo> findByProyectoId(Long proyectoId);
+
     @Query("SELECT COALESCE(SUM(r.horasTrabajadas), 0) FROM RegistroTiempo r WHERE r.tarea.modulo.proyecto.id = :proyectoId")
     BigDecimal sumHorasTrabajadasPorProyecto(Long proyectoId);
 

@@ -18,6 +18,7 @@ public final class ProyectoMapper {
                 .cliente(cliente)
                 .fechaInicio(dto.fechaInicio())
                 .fechaFinEstimada(dto.fechaFinEstimada())
+                .fechaFinReal(dto.fechaFinReal())
                 .presupuestoVenta(dto.presupuestoVenta())
                 .build();
         if (dto.estado() != null) {
@@ -32,6 +33,7 @@ public final class ProyectoMapper {
         proyecto.setCliente(cliente);
         proyecto.setFechaInicio(dto.fechaInicio());
         proyecto.setFechaFinEstimada(dto.fechaFinEstimada());
+        proyecto.setFechaFinReal(dto.fechaFinReal());
         proyecto.setPresupuestoVenta(dto.presupuestoVenta());
         if (dto.estado() != null) {
             proyecto.setEstado(dto.estado());
@@ -46,6 +48,7 @@ public final class ProyectoMapper {
                 ClienteMapper.toResumenDTO(proyecto.getCliente()),
                 proyecto.getFechaInicio(),
                 proyecto.getFechaFinEstimada(),
+                proyecto.getFechaFinReal(),
                 proyecto.getEstado(),
                 proyecto.getPresupuestoVenta(),
                 proyecto.getCreatedAt(),

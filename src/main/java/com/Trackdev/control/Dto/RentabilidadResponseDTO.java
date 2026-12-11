@@ -1,6 +1,8 @@
 package com.Trackdev.control.Dto;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 
 public record RentabilidadResponseDTO(
         Long proyectoId,
@@ -13,6 +15,13 @@ public record RentabilidadResponseDTO(
         BigDecimal horasReales,
         BigDecimal costoReal,
         BigDecimal rentabilidadReal,
-        BigDecimal margenRealPorcentaje
+        BigDecimal margenRealPorcentaje,
+        LocalDate mesDeCobroUtilizado,
+        BigDecimal costoRealAjustadoPorInflacion,
+        BigDecimal rentabilidadAjustadaPorInflacion,
+        BigDecimal margenAjustadoPorcentaje,
+        BigDecimal diferenciaPorInflacion,
+        BigDecimal porcentajeGananciaPerdidaPorInflacion,
+        List<String> mesesSinIndiceCargado
 ) {
 }

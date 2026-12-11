@@ -13,6 +13,7 @@ public record ProyectoResponseDTO(
         ClienteResumenDTO cliente,
         LocalDate fechaInicio,
         LocalDate fechaFinEstimada,
+        LocalDate fechaFinReal,
         EstadoProyecto estado,
         BigDecimal presupuestoVenta,
         LocalDateTime createdAt,

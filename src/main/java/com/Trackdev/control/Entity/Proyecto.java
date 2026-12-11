@@ -45,6 +45,9 @@ public class Proyecto {
     @Column(name = "fecha_fin_estimada")
     private LocalDate fechaFinEstimada;
 
+    @Column(name = "fecha_fin_real")
+    private LocalDate fechaFinReal;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     @Builder.Default
