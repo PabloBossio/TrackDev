@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 public interface RegistroTiempoRepository extends JpaRepository<RegistroTiempo, Long> {
@@ -14,6 +15,9 @@ public interface RegistroTiempoRepository extends JpaRepository<RegistroTiempo, 
     List<RegistroTiempo> findByUsuarioId(Long usuarioId);
 
     boolean existsByTareaId(Long tareaId);
+
+    @Query("SELECT r FROM RegistroTiempo r WHERE r.usuario.id = :usuarioId AND r.fecha = :fecha")
+    List<RegistroTiempo> findByUsuarioIdAndFecha(Long usuarioId, LocalDate fecha);
 
     @Query("SELECT r FROM RegistroTiempo r WHERE r.tarea.modulo.proyecto.id = :proyectoId")
     List<RegistroTiempo> findByProyectoId(Long proyectoId);

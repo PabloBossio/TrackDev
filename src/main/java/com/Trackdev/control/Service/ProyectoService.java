@@ -109,8 +109,16 @@ public class ProyectoService {
     }
 
     private void validarFechas(ProyectoRequestDTO dto) {
-        if (dto.fechaFinEstimada() != null && dto.fechaFinEstimada().isBefore(dto.fechaInicio())) {
+        if (dto.fechaFinEstimada().isBefore(dto.fechaInicio())) {
             throw new BusinessRuleException("La fecha de fin estimada no puede ser anterior a la fecha de inicio");
+        }
+        if (dto.fechaFinReal() != null) {
+            if (dto.fechaFinReal().isAfter(LocalDate.now())) {
+                throw new BusinessRuleException("La fecha de fin real no puede ser futura");
+            }
+            if (dto.fechaFinReal().isBefore(dto.fechaInicio())) {
+                throw new BusinessRuleException("La fecha de fin real no puede ser anterior a la fecha de inicio");
+            }
         }
     }
 }

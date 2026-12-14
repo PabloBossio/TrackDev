@@ -53,15 +53,16 @@ public class AlertaService {
         for (Estimacion estimacion : estimacionRepository.findAll()) {
             Long tareaId = estimacion.getTarea().getId();
             String nombreTarea = estimacion.getTarea().getNombre();
+            Long proyectoId = estimacion.getTarea().getModulo().getProyecto().getId();
             DesvioResponseDTO desvio = desvioService.calcularPorTarea(tareaId);
-            agregarSiCorresponde(alertas, "TAREA", tareaId, nombreTarea, "HORAS", desvio.porcentajeConsumidoHoras());
-            agregarSiCorresponde(alertas, "TAREA", tareaId, nombreTarea, "COSTO", desvio.porcentajeConsumidoCosto());
+            agregarSiCorresponde(alertas, "TAREA", tareaId, proyectoId, nombreTarea, "HORAS", desvio.porcentajeConsumidoHoras());
+            agregarSiCorresponde(alertas, "TAREA", tareaId, proyectoId, nombreTarea, "COSTO", desvio.porcentajeConsumidoCosto());
         }
 
         for (Proyecto proyecto : proyectoRepository.findAll()) {
             DesvioResponseDTO desvio = desvioService.calcularPorProyecto(proyecto.getId());
-            agregarSiCorresponde(alertas, "PROYECTO", proyecto.getId(), proyecto.getNombre(), "HORAS", desvio.porcentajeConsumidoHoras());
-            agregarSiCorresponde(alertas, "PROYECTO", proyecto.getId(), proyecto.getNombre(), "COSTO", desvio.porcentajeConsumidoCosto());
+            agregarSiCorresponde(alertas, "PROYECTO", proyecto.getId(), proyecto.getId(), proyecto.getNombre(), "HORAS", desvio.porcentajeConsumidoHoras());
+            agregarSiCorresponde(alertas, "PROYECTO", proyecto.getId(), proyecto.getId(), proyecto.getNombre(), "COSTO", desvio.porcentajeConsumidoCosto());
         }
 
         return alertas;
@@ -76,20 +77,21 @@ public class AlertaService {
 
         for (Long tareaId : tareaIds) {
             estimacionRepository.findByTareaId(tareaId).ifPresent(estimacion -> {
+                Long proyectoId = estimacion.getTarea().getModulo().getProyecto().getId();
                 DesvioResponseDTO desvio = desvioService.calcularPorTarea(tareaId);
-                agregarSiCorresponde(alertas, "TAREA", tareaId, estimacion.getTarea().getNombre(), "HORAS", desvio.porcentajeConsumidoHoras());
+                agregarSiCorresponde(alertas, "TAREA", tareaId, proyectoId, estimacion.getTarea().getNombre(), "HORAS", desvio.porcentajeConsumidoHoras());
             });
         }
 
         return alertas;
     }
 
-    private void agregarSiCorresponde(List<AlertaDTO> alertas, String tipo, Long id, String nombre,
+    private void agregarSiCorresponde(List<AlertaDTO> alertas, String tipo, Long id, Long proyectoId, String nombre,
                                       String metrica, BigDecimal porcentaje) {
         if (porcentaje == null || porcentaje.compareTo(UMBRAL_ADVERTENCIA) < 0) {
             return;
         }
         String nivel = porcentaje.compareTo(UMBRAL_CRITICO) >= 0 ? "CRITICO" : "ADVERTENCIA";
-        alertas.add(new AlertaDTO(tipo, id, nombre, metrica, porcentaje, nivel));
+        alertas.add(new AlertaDTO(tipo, id, proyectoId, nombre, metrica, porcentaje, nivel));
     }
 }

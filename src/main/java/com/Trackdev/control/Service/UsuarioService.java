@@ -76,6 +76,14 @@ public class UsuarioService {
         usuario.setActivo(false);
     }
 
+    public void reactivar(Long id) {
+        Usuario usuario = buscarOLanzar(id);
+        if (usuario.isActivo()) {
+            throw new BusinessRuleException("El usuario ya está activo");
+        }
+        usuario.setActivo(true);
+    }
+
     private PerfilDesarrollador resolverPerfil(RolUsuario rol, Long perfilId) {
         if (rol == RolUsuario.OPERADOR && perfilId == null) {
             throw new BusinessRuleException("Un usuario OPERADOR debe tener un perfil asignado");
