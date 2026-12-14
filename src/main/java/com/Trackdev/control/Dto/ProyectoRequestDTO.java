@@ -14,9 +14,9 @@ public record ProyectoRequestDTO(
         String descripcion,
         @NotNull Long clienteId,
         @NotNull LocalDate fechaInicio,
-        LocalDate fechaFinEstimada,
+        @NotNull LocalDate fechaFinEstimada,
         LocalDate fechaFinReal,
         EstadoProyecto estado,
-        @Positive BigDecimal presupuestoVenta
+        @NotNull @Positive BigDecimal presupuestoVenta
 ) {
 }

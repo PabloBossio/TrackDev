@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -35,13 +36,19 @@ public class SugerenciaEstimacionService {
         List<Estimacion> estimacionesFinalizadas =
                 estimacionRepository.findPorPerfilYEstadoTarea(perfilId, EstadoTarea.FINALIZADA);
 
+        // Una tarea FINALIZADA sin horas reales cargadas no aporta un dato real de desvío:
+        // se excluye del historial en vez de contar como "-100%".
         List<BigDecimal> ratios = estimacionesFinalizadas.stream()
                 .map(e -> {
                     BigDecimal horasReales = registroTiempoRepository.findByTareaId(e.getTarea().getId()).stream()
                             .map(RegistroTiempo::getHorasTrabajadas)
                             .reduce(BigDecimal.ZERO, BigDecimal::add);
+                    if (horasReales.compareTo(BigDecimal.ZERO) == 0) {
+                        return null;
+                    }
                     return horasReales.divide(e.getHorasEstimadas(), 6, RoundingMode.HALF_UP);
                 })
+                .filter(Objects::nonNull)
                 .toList();
 
         int cantidad = ratios.size();
@@ -50,7 +57,7 @@ public class SugerenciaEstimacionService {
             return new SugerenciaEstimacionResponseDTO(
                     perfilId, perfil.getNombre(), cantidad, false, null, null, null,
                     "No hay historial suficiente para el perfil '" + perfil.getNombre()
-                            + "' (se necesitan al menos " + MINIMO_TAREAS_PARA_HISTORIAL + " tareas finalizadas con estimación, hay " + cantidad + ")"
+                            + "' (se necesitan al menos " + MINIMO_TAREAS_PARA_HISTORIAL + " tareas finalizadas con horas cargadas, hay " + cantidad + ")"
             );
         }
 

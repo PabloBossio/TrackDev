@@ -6,6 +6,7 @@ import com.Trackdev.control.Entity.Enums.EstadoProyecto;
 import com.Trackdev.control.Entity.Enums.EstadoTarea;
 import com.Trackdev.control.Entity.Enums.RolUsuario;
 import com.Trackdev.control.Entity.PerfilDesarrollador;
+import com.Trackdev.control.Entity.Proyecto;
 import com.Trackdev.control.Entity.RegistroTiempo;
 import com.Trackdev.control.Entity.Tarea;
 import com.Trackdev.control.Entity.Usuario;
@@ -51,6 +52,8 @@ public class RegistroTiempoService {
         }
 
         Usuario usuario = buscarOperadorActivo(usuarioId);
+        validarLimiteDiario(usuario.getId(), dto.fecha(), dto.horasTrabajadas(), null);
+
         BigDecimal costoHoraAplicado = usuario.getPerfil().getCostoHora();
         BigDecimal costoReal = calcularCostoReal(dto.horasTrabajadas(), costoHoraAplicado);
 
@@ -60,6 +63,12 @@ public class RegistroTiempoService {
         if (tarea.getEstado() == EstadoTarea.PENDIENTE) {
             tarea.setEstado(EstadoTarea.EN_CURSO);
         }
+
+        Proyecto proyecto = tarea.getModulo().getProyecto();
+        if (proyecto.getEstado() == EstadoProyecto.PLANIFICADO) {
+            proyecto.setEstado(EstadoProyecto.EN_CURSO);
+        }
+
         return RegistroTiempoMapper.toResponseDTO(registro);
     }
 
@@ -96,6 +105,7 @@ public class RegistroTiempoService {
             throw new BusinessRuleException("No se puede mover un registro de horas a otra tarea");
         }
         buscarTareaCargable(dto.tareaId());
+        validarLimiteDiario(registro.getUsuario().getId(), dto.fecha(), dto.horasTrabajadas(), registro.getId());
 
         // se recalcula con el MISMO costo/hora congelado al momento de la carga original
         BigDecimal costoReal = calcularCostoReal(dto.horasTrabajadas(), registro.getCostoHoraAplicado());
@@ -135,6 +145,18 @@ public class RegistroTiempoService {
         boolean esAdmin = autenticado.getRol() == RolUsuario.ADMIN;
         if (!esDueño && !esAdmin) {
             throw new AccessDeniedException("No podés modificar registros de otro usuario");
+        }
+    }
+
+    private void validarLimiteDiario(Long usuarioId, LocalDate fecha, BigDecimal horasNuevas, Long registroIdExcluido) {
+        BigDecimal horasExistentes = registroTiempoRepository.findByUsuarioIdAndFecha(usuarioId, fecha).stream()
+                .filter(r -> registroIdExcluido == null || !r.getId().equals(registroIdExcluido))
+                .map(RegistroTiempo::getHorasTrabajadas)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal total = horasExistentes.add(horasNuevas);
+        if (total.compareTo(BigDecimal.valueOf(24)) > 0) {
+            throw new BusinessRuleException("No se pueden superar las 24 horas cargadas en el día " + fecha
+                    + " (ya tiene " + horasExistentes + " h cargadas ese día)");
         }
     }
 
